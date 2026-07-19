@@ -109,7 +109,8 @@ object HttpUtil {
         val conn = createProxyConnection(url, httpPort, timeout, timeout) ?: return null
         try {
             return conn.inputStream.bufferedReader().readText()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e(AppConfig.TAG, "Failed to get content from URL: $url", e)
         } finally {
             conn.disconnect()
         }

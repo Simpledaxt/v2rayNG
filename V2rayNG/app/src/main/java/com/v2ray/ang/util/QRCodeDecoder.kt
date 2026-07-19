@@ -2,6 +2,7 @@ package com.v2ray.ang.util
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
@@ -11,6 +12,7 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.QRCodeWriter
+import com.v2ray.ang.AppConfig
 import java.util.EnumMap
 
 /**
@@ -36,6 +38,8 @@ object QRCodeDecoder {
             Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).apply {
                 setPixels(pixels, 0, size, 0, 0, size, size)
             }
+        }.onFailure {
+            Log.e(AppConfig.TAG, "Failed to create QR code", it)
         }.getOrNull()
     }
 
@@ -69,6 +73,8 @@ object QRCodeDecoder {
                 } catch (e: NotFoundException) {
                     qrReader.decode(BinaryBitmap(GlobalHistogramBinarizer(source.invert())), mapOf(DecodeHintType.TRY_HARDER to true)).text
                 }
+            }.onFailure {
+                Log.e(AppConfig.TAG, "Failed to decode QR code from bitmap", it)
             }.getOrNull()
         }
     }
@@ -92,6 +98,7 @@ object QRCodeDecoder {
             options.inJustDecodeBounds = false
             BitmapFactory.decodeFile(picturePath, options)
         } catch (e: Exception) {
+            Log.e(AppConfig.TAG, "Failed to decode bitmap from file: $picturePath", e)
             null
         }
     }

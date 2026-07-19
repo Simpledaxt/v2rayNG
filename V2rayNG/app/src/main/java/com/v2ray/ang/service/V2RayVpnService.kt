@@ -199,8 +199,8 @@ class V2RayVpnService : VpnService(), ServiceControl {
         // Close the old interface since the parameters have been changed.
         try {
             mInterface.close()
-        } catch (ignored: Exception) {
-            // ignored
+        } catch (e: Exception) {
+            Log.d(AppConfig.TAG, "Failed to close VPN interface", e)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -370,8 +370,8 @@ class V2RayVpnService : VpnService(), ServiceControl {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
                 connectivity.unregisterNetworkCallback(defaultNetworkCallback)
-            } catch (ignored: Exception) {
-                // ignored
+            } catch (e: Exception) {
+                Log.d(AppConfig.TAG, "Failed to unregister network callback", e)
             }
         }
 

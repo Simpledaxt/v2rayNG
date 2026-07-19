@@ -32,8 +32,10 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.system.Os
+import android.util.Log
 import androidx.core.os.bundleOf
 import com.v2ray.ang.AngApplication
+import com.v2ray.ang.AppConfig
 import com.v2ray.ang.extension.listenForPackageChanges
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.plugin.PluginContract.METADATA_KEY_ID
@@ -76,7 +78,8 @@ object PluginManager {
             val result = initNative(pluginId)
             if (result != null) return result
         } catch (t: Throwable) {
-            if (throwable == null) throwable = t  //Logs.w(t)
+            Log.w(AppConfig.TAG, "Initializing native plugin failed", t)
+            if (throwable == null) throwable = t
         }
 
         throw throwable ?: PluginNotFoundException(pluginId)
@@ -134,7 +137,7 @@ object PluginManager {
         try {
             initNativeFaster(provider)?.also { return InitResult(it) }
         } catch (t: Throwable) {
-            //   Logs.w("Initializing native plugin faster mode failed")
+            Log.w(AppConfig.TAG, "Initializing native plugin faster mode failed", t)
             failure = t
         }
 
@@ -149,7 +152,7 @@ object PluginManager {
                 uri
             )?.let { InitResult(it) }
         } catch (t: Throwable) {
-            //  Logs.w("Initializing native plugin fast mode failed")
+            Log.w(AppConfig.TAG, "Initializing native plugin fast mode failed", t)
             failure?.also { t.addSuppressed(it) }
             failure = t
         }
