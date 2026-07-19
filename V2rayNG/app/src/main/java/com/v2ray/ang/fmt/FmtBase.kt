@@ -3,8 +3,11 @@ package com.v2ray.ang.fmt
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.NetworkType
 import com.v2ray.ang.dto.ProfileItem
+import com.v2ray.ang.dto.V2rayConfig.OutboundBean
+import com.v2ray.ang.extension.idnHost
 import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.V2rayConfigManager
 import com.v2ray.ang.util.HttpUtil
 import com.v2ray.ang.util.Utils
 import java.net.URI
@@ -149,6 +152,60 @@ open class FmtBase {
         }
 
         return dicQuery
+    }
+
+    /**
+     * Decodes the URI fragment into a remarks string, defaulting to "none" when empty.
+     *
+     * @param uri the URI to read the fragment from
+     * @return the decoded remarks, or "none" if the fragment is empty
+     */
+    fun getRemarks(uri: URI): String {
+        return Utils.urlDecode(uri.fragment.orEmpty()).let { if (it.isEmpty()) "none" else it }
+    }
+
+    /**
+     * Populates the common remarks, server, port and password fields of a ProfileItem from a URI.
+     *
+     * @param config the ProfileItem object to populate
+     * @param uri the URI to read values from
+     */
+    fun getItemFromUri(config: ProfileItem, uri: URI) {
+        config.remarks = getRemarks(uri)
+        config.server = uri.idnHost
+        config.serverPort = uri.port.toString()
+        config.password = uri.userInfo
+    }
+
+    /**
+     * Adds SOCKS user credentials to a server bean when a username is present.
+     *
+     * @param server the server bean to add credentials to
+     * @param profileItem the ProfileItem object holding the credentials
+     */
+    fun setSocksUsers(server: OutboundBean.OutSettingsBean.ServersBean, profileItem: ProfileItem) {
+        if (profileItem.username.isNotNullEmpty()) {
+            val socksUsersBean = OutboundBean.OutSettingsBean.ServersBean.SocksUsersBean()
+            socksUsersBean.user = profileItem.username.orEmpty()
+            socksUsersBean.pass = profileItem.password.orEmpty()
+            server.users = listOf(socksUsersBean)
+        }
+    }
+
+    /**
+     * Populates transport and TLS stream settings on an outbound bean.
+     *
+     * @param outboundBean the outbound bean whose stream settings should be populated
+     * @param profileItem the ProfileItem object providing the settings
+     */
+    fun populateStreamSettings(outboundBean: OutboundBean?, profileItem: ProfileItem) {
+        val sni = outboundBean?.streamSettings?.let {
+            V2rayConfigManager.populateTransportSettings(it, profileItem)
+        }
+
+        outboundBean?.streamSettings?.let {
+            V2rayConfigManager.populateTlsSettings(it, profileItem, sni)
+        }
     }
 
     fun getServerAddress(profileItem: ProfileItem): String {
